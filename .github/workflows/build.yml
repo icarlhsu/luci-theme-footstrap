@@ -102,7 +102,13 @@ jobs:
           key: owfeed-${{ runner.os }}-${{ hashFiles('owfeed.lock') }}-${{ steps.owfeedsetup.outputs.version }}
       # The commit's timestamp: two builds of one commit pack the same bytes.
       - run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
-      - run: ./tools/stage.sh
+            - name: Stage
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            ./tools/stage.sh
+          else
+            FOOTSTRAP_VERSION=0.14.21-dev.${GITHUB_RUN_NUMBER} ./tools/stage.sh
+          fi
       # 8: owfeed's "upstream outage, safe to run again" (the SDK fetch); any other exit is the
       # build's answer.
       - timeout-minutes: 15
