@@ -152,6 +152,7 @@ lang_name() {			# <code> -> the label LuCI shows
 	case "$1" in
 		es) echo 'Español (Spanish)' ;;
 		ru) echo 'Русский (Russian)' ;;
+		zh-cn) echo '简体中文 (Chinese)' ;;
 		*)  echo '' ;;
 	esac
 }
