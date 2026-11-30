@@ -226,12 +226,28 @@ jobs:
       - if: env.RUN == 'true'
         timeout-minutes: 15
         run: FOOTSTRAP_VERSION=9999.0.0 ./tools/stage.sh && CI_RETRY_ON=8 sh tools/ci-retry.sh 240 owfeed build
-      - if: env.RUN == 'true' && steps.owfeed.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ~/.cache/owfeed
-          key: ${{ steps.owfeed.outputs.cache-primary-key }}
-      # --clobber: a retry must be allowed to overwrite the file a broken attempt left half-written.
+      
+      - if: env.RUN == 'true'
+        name: Download the last release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p old
+
+          if gh release download --clobber \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern '${{ matrix.old }}' \
+            --dir old; then
+            echo "Downloaded previous package from this repository."
+          else
+            echo "No usable release in this repository; using upstream baseline."
+            rm -f old/*
+
+            gh release download --clobber \
+              --repo VizzleTF/luci-theme-footstrap \
+              --pattern '${{ matrix.old }}' \
+              --dir old
+          fi
       - if: env.RUN == 'true'
         name: Download the last release
         env:
