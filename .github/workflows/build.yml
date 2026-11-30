@@ -107,7 +107,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             ./tools/stage.sh
           else
-            FOOTSTRAP_VERSION=0.14.21.dev.${GITHUB_RUN_NUMBER} ./tools/stage.sh
+            FOOTSTRAP_VERSION=0.14.21.${GITHUB_RUN_NUMBER} ./tools/stage.sh
           fi
       # 8: owfeed's "upstream outage, safe to run again" (the SDK fetch); any other exit is the
       # build's answer.
