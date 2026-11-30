@@ -254,11 +254,28 @@ jobs:
               --pattern '${{ matrix.old }}' \
               --dir old
           fi
+      
       - if: env.RUN == 'true'
         name: Download the last release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sh tools/ci-retry.sh 120 gh release download --clobber --repo "$GITHUB_REPOSITORY" --pattern '${{ matrix.old }}' --dir old
+        run: |
+          mkdir -p old
+
+          if gh release download --clobber \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern '${{ matrix.old }}' \
+            --dir old; then
+            echo "Downloaded previous release from this repository."
+          else
+            echo "No previous release found. Downloading upstream baseline."
+            rm -f old/*
+
+            gh release download --clobber \
+              --repo VizzleTF/luci-theme-footstrap \
+              --pattern '${{ matrix.old }}' \
+              --dir old
+          fi
       # Up to three builds on a seven-minute clock each (tools/ci-stand.sh).
       - if: env.RUN == 'true'
         name: Wait for the router
